@@ -1,0 +1,12 @@
+services:
+  server:
+    build: server
+    environment:
+      DJANGO_SECRET_KEY: greenhouse-server-dev-key
+    ports:
+      - "9000:9000"
+    volumes:
+      - server-data:/app/data
+
+volumes:
+  server-data:

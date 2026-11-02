@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Зони{% endblock %}
+{% block content %}
+<h2>Зони теплиці</h2>
+{% for zone in zones %}
+    <h3>{{ zone.name }} ({{ zone.code }}), культура: {{ zone.crop }}</h3>
+    <table>
+        <tr><th>Код</th><th>Датчик</th><th>Тип</th><th>Норма</th></tr>
+        {% for sensor in zone.sensors.all %}
+            <tr>
+                <td>{{ sensor.code }}</td>
+                <td>{{ sensor.name }}</td>
+                <td>{{ sensor.get_kind_display }}</td>
+                <td>{{ sensor.min_value }} – {{ sensor.max_value }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="4">У зоні ще немає датчиків.</td></tr>
+        {% endfor %}
+    </table>
+{% empty %}
+    <p>Зон ще немає. <a href="{% url 'create_zone' %}">Додати першу зону</a>.</p>
+{% endfor %}
+{% endblock %}
