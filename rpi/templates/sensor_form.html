@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Датчик{% endblock %}
+{% block content %}
+<h2>{% if object %}Змінити датчик {{ object.code }}{% else %}Додати датчик{% endif %}</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="submit" value="Зберегти">
+</form>
+{% endblock %}

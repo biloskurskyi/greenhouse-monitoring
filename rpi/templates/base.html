@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}{% endblock %} — RPi</title>
+    <style>
+        body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 0 16px; color: #222; }
+        nav { padding: 12px 0; border-bottom: 1px solid #ccc; margin-bottom: 16px; }
+        nav a { margin-right: 16px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 24px; }
+        th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+        th { background: #f0f0f0; }
+        form.inline { display: inline; }
+        .off { color: #888; }
+        .errorlist { color: #b00020; }
+    </style>
+</head>
+<body>
+<nav>
+    <strong>Raspberry Pi: датчики</strong>
+    <a href="{% url 'sensor_list' %}">Датчики</a>
+    <a href="{% url 'create_sensor' %}">Додати датчик</a>
+</nav>
+{% block content %}{% endblock %}
+</body>
+</html>

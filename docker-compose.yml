@@ -1,0 +1,23 @@
+services:
+  server:
+    build: server
+    environment:
+      DJANGO_SECRET_KEY: greenhouse-server-dev-key
+    ports:
+      - "9000:9000"
+    volumes:
+      - server-data:/app/data
+
+  rpi:
+    build: rpi
+    environment:
+      DJANGO_SECRET_KEY: greenhouse-rpi-dev-key
+      ZONE_CODE: zone-a
+    ports:
+      - "9001:9001"
+    volumes:
+      - rpi-data:/app/data
+
+volumes:
+  server-data:
+  rpi-data:
