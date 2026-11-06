@@ -3,10 +3,18 @@ services:
     build: server
     environment:
       DJANGO_SECRET_KEY: greenhouse-server-dev-key
+      MONGO_URL: mongodb://mongo:27017
     ports:
       - "9000:9000"
     volumes:
       - server-data:/app/data
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db
 
   rpi:
     build: rpi
@@ -20,4 +28,5 @@ services:
 
 volumes:
   server-data:
+  mongo-data:
   rpi-data:

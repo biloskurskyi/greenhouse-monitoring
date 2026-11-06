@@ -1,8 +1,13 @@
+from datetime import timedelta
+
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views import generic
 
-from monitoring.forms import SensorForm, ZoneForm
-from monitoring.models import Zone
+from monitoring import mongo
+from monitoring.forms import SensorForm, SummaryCleanupForm, SummaryFilterForm, ZoneForm
+from monitoring.models import Sensor, Zone
 
 
 class ZoneList(generic.ListView):
@@ -21,3 +26,31 @@ class SensorCreate(generic.CreateView):
     form_class = SensorForm
     template_name = "create_sensor.html"
     success_url = reverse_lazy("zone_list")
+
+
+class SummaryList(generic.TemplateView):
+    template_name = "summary_list.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        form = SummaryFilterForm(self.request.GET or None)
+        context["form"] = form
+        context["cleanup_form"] = SummaryCleanupForm(initial={"keep_days": 30})
+        context["total"] = mongo.count_summaries()
+        context["latest"] = [
+            (sensor, mongo.get_latest_summary(sensor.code)) for sensor in Sensor.objects.select_related("zone")
+        ]
+        if form.is_valid():
+            data = form.cleaned_data
+            context["summaries"] = mongo.find_summaries(data["sensor"].code, data["start"], data["end"])
+        return context
+
+
+class SummaryCleanup(generic.FormView):
+    form_class = SummaryCleanupForm
+    template_name = "summary_cleanup.html"
+    success_url = reverse_lazy("summary_list")
+
+    def form_valid(self, form):
+        mongo.delete_summaries_before(timezone.now() - timedelta(days=form.cleaned_data["keep_days"]))
+        return redirect(self.success_url)

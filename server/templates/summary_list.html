@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Зведені дані{% endblock %}
+{% block content %}
+<h2>Зведені дані (MongoDB)</h2>
+<p>Усього записів у колекції: {{ total }}</p>
+
+<h3>Останній запис по кожному датчику</h3>
+<table>
+    <tr><th>Зона</th><th>Датчик</th><th>Період</th><th>Середнє</th><th>Мін</th><th>Макс</th><th>Вимірів</th></tr>
+    {% for sensor, summary in latest %}
+        <tr>
+            <td>{{ sensor.zone.code }}</td>
+            <td>{{ sensor.code }}</td>
+            {% if summary %}
+                <td>{{ summary.period_start|date:"d.m.Y H:i" }}</td>
+                <td>{{ summary.avg }}</td>
+                <td>{{ summary.min }}</td>
+                <td>{{ summary.max }}</td>
+                <td>{{ summary.count }}</td>
+            {% else %}
+                <td colspan="5">немає даних</td>
+            {% endif %}
+        </tr>
+    {% endfor %}
+</table>
+
+<h3>Вибірка за період</h3>
+<form method="get">
+    {{ form.as_p }}
+    <input type="submit" value="Показати">
+</form>
+{% if summaries is not None %}
+    <p>Знайдено записів: {{ summaries|length }}</p>
+    <table>
+        <tr><th>Період</th><th>Середнє</th><th>Мін</th><th>Макс</th><th>Вимірів</th></tr>
+        {% for summary in summaries %}
+            <tr>
+                <td>{{ summary.period_start|date:"d.m.Y H:i" }}</td>
+                <td>{{ summary.avg }}</td>
+                <td>{{ summary.min }}</td>
+                <td>{{ summary.max }}</td>
+                <td>{{ summary.count }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+{% endif %}
+
+<h3>Видалення старих записів</h3>
+<form action="{% url 'summary_cleanup' %}" method="post">
+    {% csrf_token %}
+    {{ cleanup_form.as_p }}
+    <input type="submit" value="Видалити старіші">
+</form>
+{% endblock %}

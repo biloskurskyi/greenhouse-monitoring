@@ -36,3 +36,6 @@ LANGUAGE_CODE = "uk"
 TIME_ZONE = "Europe/Kyiv"
 USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+MONGO_URL = os.environ["MONGO_URL"]
+MONGO_DB = os.environ.get("MONGO_DB", "greenhouse")
