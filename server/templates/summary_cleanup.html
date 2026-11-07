@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Видалення старих записів{% endblock %}
+{% block content %}
+<h2>Видалення старих записів</h2>
+<form action="{% url 'summary_cleanup' %}" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="submit" value="Видалити старіші">
+</form>
+{% endblock %}

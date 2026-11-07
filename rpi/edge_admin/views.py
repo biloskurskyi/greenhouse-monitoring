@@ -4,7 +4,9 @@ from django.urls import reverse_lazy
 from django.views import View, generic
 
 from edge_admin.forms import SensorForm
-from edge_admin.models import Sensor
+from edge_admin.models import Reading, Sensor
+
+READINGS_ON_PAGE = 50
 
 
 class SensorList(generic.ListView):
@@ -33,3 +35,10 @@ class SensorToggle(View):
         sensor.enabled = not sensor.enabled
         sensor.save(update_fields=["enabled"])
         return redirect("sensor_list")
+
+
+class ReadingList(generic.ListView):
+    queryset = Reading.objects.select_related("sensor")[:READINGS_ON_PAGE]
+    context_object_name = "readings"
+    template_name = "reading_list.html"
+    extra_context = {"total": Reading.objects.count}

@@ -3,21 +3,50 @@ services:
     build: server
     environment:
       DJANGO_SECRET_KEY: greenhouse-server-dev-key
+      MONGO_URL: mongodb://mongo:27017
     ports:
       - "9000:9000"
     volumes:
       - server-data:/app/data
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db
 
   rpi:
     build: rpi
     environment:
       DJANGO_SECRET_KEY: greenhouse-rpi-dev-key
       ZONE_CODE: zone-a
+      MYSQL_HOST: rpi-mysql
+      MYSQL_DATABASE: greenhouse_rpi
+      MYSQL_USER: rpi
+      MYSQL_PASSWORD: rpi-dev-password
     ports:
       - "9001:9001"
+    depends_on:
+      rpi-mysql:
+        condition: service_healthy
+
+  rpi-mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: greenhouse_rpi
+      MYSQL_USER: rpi
+      MYSQL_PASSWORD: rpi-dev-password
+      MYSQL_ROOT_PASSWORD: rpi-dev-root-password
     volumes:
-      - rpi-data:/app/data
+      - rpi-mysql-data:/var/lib/mysql
+      - ./rpi/deploy/mysql-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-prpi-dev-root-password"]
+      interval: 5s
+      retries: 20
 
 volumes:
   server-data:
-  rpi-data:
+  mongo-data:
+  rpi-mysql-data:
