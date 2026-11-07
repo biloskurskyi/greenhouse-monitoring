@@ -7,4 +7,5 @@ urlpatterns = [
     path("sensors/create/", views.SensorCreate.as_view(), name="create_sensor"),
     path("sensors/<int:pk>/edit/", views.SensorUpdate.as_view(), name="edit_sensor"),
     path("sensors/<int:pk>/toggle/", views.SensorToggle.as_view(), name="toggle_sensor"),
+    path("readings/", views.ReadingList.as_view(), name="reading_list"),
 ]

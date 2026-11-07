@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Показання{% endblock %}
+{% block content %}
+<h2>Останні показання (MySQL)</h2>
+<p>Усього рядків у таблиці: {{ total }}</p>
+<table>
+    <tr><th>Час</th><th>Датчик</th><th>Тип</th><th>Значення</th></tr>
+    {% for reading in readings %}
+        <tr>
+            <td>{{ reading.measured_at|date:"d.m.Y H:i:s" }}</td>
+            <td>{{ reading.sensor.code }}</td>
+            <td>{{ reading.sensor.get_kind_display }}</td>
+            <td>{{ reading.value }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="4">Показань ще немає.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

@@ -35,3 +35,12 @@ class Sensor(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Reading(models.Model):
+    sensor = models.ForeignKey(Sensor, on_delete=models.CASCADE, related_name="readings")
+    value = models.FloatField()
+    measured_at = models.DateTimeField(db_index=True)
+
+    class Meta:
+        ordering = ["-measured_at"]
