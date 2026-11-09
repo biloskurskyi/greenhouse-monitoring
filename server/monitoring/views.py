@@ -1,11 +1,12 @@
 from datetime import timedelta
 
-from django.shortcuts import redirect
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
-from django.views import generic
+from django.views import View, generic
 
-from monitoring import mongo
+from monitoring import analytics, mongo
 from monitoring.forms import SensorForm, SummaryCleanupForm, SummaryFilterForm, ZoneForm
 from monitoring.models import Sensor, Zone
 
@@ -54,3 +55,19 @@ class SummaryCleanup(generic.FormView):
     def form_valid(self, form):
         mongo.delete_summaries_before(timezone.now() - timedelta(days=form.cleaned_data["keep_days"]))
         return redirect(self.success_url)
+
+
+class AnalyticsView(generic.TemplateView):
+    template_name = "analytics.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        sensors = Sensor.objects.select_related("zone")
+        context["results"] = [analytics.analyze_sensor(sensor) for sensor in sensors]
+        return context
+
+
+class SensorChart(View):
+    def get(self, request, code):
+        sensor = get_object_or_404(Sensor, code=code)
+        return HttpResponse(analytics.build_chart(sensor), content_type="image/png")
