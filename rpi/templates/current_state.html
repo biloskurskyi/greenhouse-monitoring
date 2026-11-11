@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Поточний стан{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="5">{% endblock %}
+{% block content %}
+<h2>Поточний стан, зона {{ zone_code }}</h2>
+<p>Вікно аналізу: останні {{ window_minutes }} хв. Сторінка оновлюється кожні 5 с.</p>
+<table>
+    <tr>
+        <th>Датчик</th><th>Зараз</th><th>Середнє за хвилину</th><th>Мін</th><th>Макс</th>
+        <th>Зміна за хв</th><th>Тренд</th><th>Стан</th><th>Оновлено</th>
+    </tr>
+    {% for state in states %}
+        <tr>
+            <td>{{ state.sensor.name }} ({{ state.sensor.code }})</td>
+            {% if state.count %}
+                <td><strong>{{ state.current }}</strong></td>
+                <td>{{ state.rolling_mean }}</td>
+                <td>{{ state.minimum }}</td>
+                <td>{{ state.maximum }}</td>
+                <td>{{ state.slope }}</td>
+                <td>{{ state.trend }}</td>
+            {% else %}
+                <td colspan="6"></td>
+            {% endif %}
+            <td{% if state.status != "норма" %} class="alert"{% endif %}>{{ state.status }}</td>
+            <td>{{ state.updated_at|date:"H:i:s" }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="9">Увімкнених датчиків немає.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

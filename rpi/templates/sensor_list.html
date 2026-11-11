@@ -3,7 +3,7 @@
 {% block content %}
 <h2>Датчики вузла, зона {{ zone_code }}</h2>
 <table>
-    <tr><th>Код</th><th>Назва</th><th>Тип</th><th>GPIO</th><th>Інтервал, с</th><th>Стан</th><th></th></tr>
+    <tr><th>Код</th><th>Назва</th><th>Тип</th><th>GPIO</th><th>Інтервал, с</th><th>Норма</th><th>Стан</th><th></th></tr>
     {% for sensor in sensors %}
         <tr{% if not sensor.enabled %} class="off"{% endif %}>
             <td>{{ sensor.code }}</td>
@@ -11,6 +11,7 @@
             <td>{{ sensor.get_kind_display }}</td>
             <td>{{ sensor.gpio_pin }}</td>
             <td>{{ sensor.poll_interval }}</td>
+            <td>{{ sensor.min_value }} – {{ sensor.max_value }}</td>
             <td>{% if sensor.enabled %}увімкнено{% else %}вимкнено{% endif %}</td>
             <td>
                 <a href="{% url 'edit_sensor' sensor.pk %}">Змінити</a>
@@ -21,7 +22,7 @@
             </td>
         </tr>
     {% empty %}
-        <tr><td colspan="7">Датчиків ще немає.</td></tr>
+        <tr><td colspan="8">Датчиків ще немає.</td></tr>
     {% endfor %}
 </table>
 {% endblock %}
