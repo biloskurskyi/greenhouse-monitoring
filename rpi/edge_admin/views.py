@@ -3,6 +3,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View, generic
 
+from edge_admin import realtime
 from edge_admin.forms import SensorForm
 from edge_admin.models import Reading, Sensor
 
@@ -42,3 +43,14 @@ class ReadingList(generic.ListView):
     context_object_name = "readings"
     template_name = "reading_list.html"
     extra_context = {"total": Reading.objects.count}
+
+
+class CurrentState(generic.TemplateView):
+    template_name = "current_state.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["zone_code"] = settings.ZONE_CODE
+        context["states"] = realtime.describe_node(Sensor.objects.filter(enabled=True))
+        context["window_minutes"] = realtime.WINDOW_MINUTES
+        return context

@@ -10,7 +10,8 @@
         table { border-collapse: collapse; width: 100%; margin-bottom: 24px; }
         th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
         th { background: #f0f0f0; }
-        .errorlist { color: #b00020; }
+        .errorlist, .alert { color: #b00020; }
+        img { max-width: 100%; }
     </style>
 </head>
 <body>
@@ -20,6 +21,7 @@
     <a href="{% url 'create_zone' %}">Додати зону</a>
     <a href="{% url 'create_sensor' %}">Додати датчик</a>
     <a href="{% url 'summary_list' %}">Зведені дані</a>
+    <a href="{% url 'analytics' %}">Аналітика</a>
 </nav>
 {% block content %}{% endblock %}
 </body>

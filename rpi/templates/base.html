@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>{% block title %}{% endblock %} — RPi</title>
+    {% block head %}{% endblock %}
     <style>
         body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 0 16px; color: #222; }
         nav { padding: 12px 0; border-bottom: 1px solid #ccc; margin-bottom: 16px; }
@@ -12,7 +13,7 @@
         th { background: #f0f0f0; }
         form.inline { display: inline; }
         .off { color: #888; }
-        .errorlist { color: #b00020; }
+        .errorlist, .alert { color: #b00020; }
     </style>
 </head>
 <body>
@@ -21,6 +22,7 @@
     <a href="{% url 'sensor_list' %}">Датчики</a>
     <a href="{% url 'create_sensor' %}">Додати датчик</a>
     <a href="{% url 'reading_list' %}">Показання</a>
+    <a href="{% url 'current_state' %}">Поточний стан</a>
 </nav>
 {% block content %}{% endblock %}
 </body>

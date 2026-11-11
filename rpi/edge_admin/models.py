@@ -28,6 +28,8 @@ class Sensor(models.Model):
         default=5,
         validators=[MinValueValidator(POLL_INTERVAL_MIN), MaxValueValidator(POLL_INTERVAL_MAX)],
     )
+    min_value = models.FloatField("нижня межа норми", default=0)
+    max_value = models.FloatField("верхня межа норми", default=100)
     enabled = models.BooleanField("увімкнено", default=True)
 
     class Meta:

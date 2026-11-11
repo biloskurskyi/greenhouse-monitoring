@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Аналітика{% endblock %}
+{% block content %}
+<h2>Аналітика за 14 днів</h2>
+{% for result in results %}
+    <h3>{{ result.sensor.name }} ({{ result.sensor.code }}), {{ result.sensor.zone.name }}</h3>
+    {% if result.stats %}
+        <table>
+            <tr><th>Записів</th><th>Середнє</th><th>Ст. відхилення</th><th>Мін</th><th>Медіана</th><th>Макс</th></tr>
+            <tr>
+                <td>{{ result.stats.count }}</td>
+                <td>{{ result.stats.mean }}</td>
+                <td>{{ result.stats.std }}</td>
+                <td>{{ result.stats.min }}</td>
+                <td>{{ result.stats.median }}</td>
+                <td>{{ result.stats.max }}</td>
+            </tr>
+        </table>
+        {% if result.forecast %}
+            <p>Ґрунт висихає на {{ result.forecast.drying_rate }} % за годину.
+               Нижньої межі норми ({{ result.sensor.min_value }} %) буде досягнуто
+               {{ result.forecast.moment|date:"d.m.Y H:i" }} — полити до цього часу.</p>
+        {% endif %}
+        {% if result.anomalies|length %}
+            <p class="alert">Аномальних годин: {{ result.anomalies|length }}. Перевірте датчик.</p>
+        {% else %}
+            <p>Аномалій не знайдено.</p>
+        {% endif %}
+        <img src="{% url 'sensor_chart' result.sensor.code %}" alt="{{ result.sensor.code }}">
+    {% else %}
+        <p>Замало даних для аналізу.</p>
+    {% endif %}
+{% empty %}
+    <p>Датчиків ще немає.</p>
+{% endfor %}
+{% endblock %}

@@ -15,6 +15,10 @@ READINGS_PER_HOUR = 60
 WATERING_THRESHOLD = 45
 WATERING_LEVEL = 72
 DRYING_PER_HOUR = 0.9
+FAULT_KIND = "temperature"
+FAULT_START_HOUR = 200
+FAULT_HOURS = 5
+FAULT_VALUE = -40.0
 
 
 def daily_wave(hour):
@@ -40,6 +44,8 @@ def build_summaries(sensor, start, rng):
     for step in range(DAYS * HOURS_IN_DAY):
         period_start = start + timedelta(hours=step)
         average = next_average(sensor.kind, period_start.hour, average, rng)
+        if sensor.kind == FAULT_KIND and FAULT_START_HOUR <= step < FAULT_START_HOUR + FAULT_HOURS:
+            average = FAULT_VALUE
         spread = abs(rng.gauss(0, 0.5)) + 0.2
         summaries.append(
             {
