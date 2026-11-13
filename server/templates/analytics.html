@@ -16,7 +16,9 @@
                 <td>{{ result.stats.max }}</td>
             </tr>
         </table>
-        {% if result.forecast %}
+        {% if result.forecast.overdue %}
+            <p class="alert">Вологість ґрунту вже нижча за норму ({{ result.sensor.min_value }} %) — полити зараз.</p>
+        {% elif result.forecast %}
             <p>Ґрунт висихає на {{ result.forecast.drying_rate }} % за годину.
                Нижньої межі норми ({{ result.sensor.min_value }} %) буде досягнуто
                {{ result.forecast.moment|date:"d.m.Y H:i" }} — полити до цього часу.</p>
