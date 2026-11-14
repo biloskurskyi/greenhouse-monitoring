@@ -70,9 +70,12 @@ def forecast_watering(frame, threshold):
     if slope >= 0:
         return None
     hours_to_threshold = (threshold - float(model.intercept_)) / slope
+    moment = segment.index[0] + pd.Timedelta(hours=hours_to_threshold)
+    last_measurement = segment.index[-1]
     return {
         "drying_rate": round(-slope, 2),
-        "moment": segment.index[0] + pd.Timedelta(hours=hours_to_threshold),
+        "moment": max(moment, last_measurement),
+        "overdue": moment <= last_measurement,
     }
 
 
