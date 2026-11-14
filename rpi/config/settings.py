@@ -7,6 +7,7 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 ZONE_CODE = os.environ["ZONE_CODE"]
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
 ALLOWED_HOSTS = ["*"]
+USE_X_FORWARDED_HOST = True
 
 INSTALLED_APPS = ["edge_admin"]
 
