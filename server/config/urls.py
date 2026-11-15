@@ -10,4 +10,5 @@ urlpatterns = [
     path("summaries/cleanup/", views.SummaryCleanup.as_view(), name="summary_cleanup"),
     path("analytics/", views.AnalyticsView.as_view(), name="analytics"),
     path("analytics/<slug:code>/chart.png", views.SensorChart.as_view(), name="sensor_chart"),
+    path("status/", views.SensorStatus.as_view(), name="sensor_status"),
 ]

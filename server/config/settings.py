@@ -39,3 +39,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 MONGO_URL = os.environ["MONGO_URL"]
 MONGO_DB = os.environ.get("MONGO_DB", "greenhouse")
+
+MQTT_HOST = os.environ["MQTT_HOST"]
+MQTT_PORT = int(os.environ.get("MQTT_PORT", "1883"))
+MQTT_TOPIC_ROOT = "greenhouse"
