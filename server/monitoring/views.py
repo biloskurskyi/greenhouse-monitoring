@@ -10,6 +10,8 @@ from monitoring import analytics, mongo
 from monitoring.forms import SensorForm, SummaryCleanupForm, SummaryFilterForm, ZoneForm
 from monitoring.models import Sensor, Zone
 
+ONLINE_SECONDS = 30
+
 
 class ZoneList(generic.ListView):
     queryset = Zone.objects.prefetch_related("sensors")
@@ -71,3 +73,29 @@ class SensorChart(View):
     def get(self, request, code):
         sensor = get_object_or_404(Sensor, code=code)
         return HttpResponse(analytics.build_chart(sensor), content_type="image/png")
+
+
+def describe_status(sensor, now):
+    summary = mongo.get_latest_summary(sensor.code)
+    if summary is None or "last_measured_at" not in summary:
+        return {"sensor": sensor, "online": False}
+    age = (now - summary["last_measured_at"]).total_seconds()
+    value = summary["last_value"]
+    return {
+        "sensor": sensor,
+        "online": age <= ONLINE_SECONDS,
+        "value": value,
+        "in_norm": sensor.min_value <= value <= sensor.max_value,
+        "measured_at": summary["last_measured_at"],
+    }
+
+
+class SensorStatus(generic.TemplateView):
+    template_name = "sensor_status.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        now = timezone.now()
+        sensors = Sensor.objects.select_related("zone")
+        context["statuses"] = [describe_status(sensor, now) for sensor in sensors]
+        return context

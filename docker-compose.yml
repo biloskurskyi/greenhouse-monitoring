@@ -4,12 +4,20 @@ services:
     environment:
       DJANGO_SECRET_KEY: greenhouse-server-dev-key
       MONGO_URL: mongodb://mongo:27017
+      MQTT_HOST: mosquitto
     ports:
       - "9000:9000"
     volumes:
       - server-data:/app/data
     depends_on:
       - mongo
+      - mosquitto
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
 
   mongo:
     image: mongo:8
@@ -25,9 +33,12 @@ services:
       MYSQL_DATABASE: greenhouse_rpi
       MYSQL_USER: rpi
       MYSQL_PASSWORD: rpi-dev-password
+      MQTT_HOST: mosquitto
     ports:
       - "9001:9001"
     depends_on:
+      mosquitto:
+        condition: service_started
       rpi-mysql:
         condition: service_healthy
 
@@ -49,4 +60,5 @@ services:
 volumes:
   server-data:
   mongo-data:
+  mosquitto-data:
   rpi-mysql-data:

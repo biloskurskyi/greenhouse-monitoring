@@ -1,7 +1,8 @@
+from datetime import timezone
 from functools import lru_cache
 
 from django.conf import settings
-from pymongo import ASCENDING, DESCENDING, MongoClient
+from pymongo import ASCENDING, DESCENDING, MongoClient, ReturnDocument
 
 COLLECTION_NAME = "summaries"
 
@@ -36,3 +37,25 @@ def delete_summaries_before(moment):
 
 def count_summaries():
     return get_collection().count_documents({})
+
+
+def add_reading_to_summary(reading):
+    period_start = reading["measured_at"].astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    summary = get_collection().find_one_and_update(
+        {"sensor_code": reading["sensor"], "period_start": period_start},
+        {
+            "$set": {
+                "zone_code": reading["zone"],
+                "kind": reading["kind"],
+                "last_value": reading["value"],
+                "last_measured_at": reading["measured_at"],
+            },
+            "$inc": {"count": 1, "sum": reading["value"]},
+            "$min": {"min": reading["value"]},
+            "$max": {"max": reading["value"]},
+        },
+        upsert=True,
+        return_document=ReturnDocument.AFTER,
+    )
+    average = round(summary["sum"] / summary["count"], 2)
+    get_collection().update_one({"_id": summary["_id"]}, {"$set": {"avg": average}})

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Статус датчиків{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="5">{% endblock %}
+{% block content %}
+<h2>Статус датчиків (дані з MQTT)</h2>
+<table>
+    <tr><th>Зона</th><th>Датчик</th><th>Останнє значення</th><th>Норма</th><th>Отримано</th><th>Статус</th></tr>
+    {% for status in statuses %}
+        <tr>
+            <td>{{ status.sensor.zone.code }}</td>
+            <td>{{ status.sensor.name }} ({{ status.sensor.code }})</td>
+            {% if status.measured_at %}
+                <td{% if not status.in_norm %} class="alert"{% endif %}>{{ status.value }}</td>
+                <td>{{ status.sensor.min_value }} – {{ status.sensor.max_value }}</td>
+                <td>{{ status.measured_at|date:"d.m.Y H:i:s" }}</td>
+            {% else %}
+                <td></td>
+                <td>{{ status.sensor.min_value }} – {{ status.sensor.max_value }}</td>
+                <td></td>
+            {% endif %}
+            <td{% if not status.online %} class="alert"{% endif %}>{% if status.online %}онлайн{% else %}немає даних{% endif %}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6">Датчиків ще немає.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
