@@ -42,7 +42,7 @@ class ReadingList(generic.ListView):
     queryset = Reading.objects.select_related("sensor")[:READINGS_ON_PAGE]
     context_object_name = "readings"
     template_name = "reading_list.html"
-    extra_context = {"total": Reading.objects.count}
+    extra_context = {"total": Reading.objects.count, "pending": Reading.objects.filter(published=False).count}
 
 
 class CurrentState(generic.TemplateView):

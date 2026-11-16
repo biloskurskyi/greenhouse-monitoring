@@ -3,3 +3,4 @@ uWSGI>=2.0,<2.1
 mysqlclient>=2.2,<2.3
 numpy>=2.3,<3
 pandas>=3.0,<4
+paho-mqtt>=2.1,<3

@@ -33,9 +33,12 @@ services:
       MYSQL_DATABASE: greenhouse_rpi
       MYSQL_USER: rpi
       MYSQL_PASSWORD: rpi-dev-password
+      MQTT_HOST: mosquitto
     ports:
       - "9001:9001"
     depends_on:
+      mosquitto:
+        condition: service_started
       rpi-mysql:
         condition: service_healthy
 
