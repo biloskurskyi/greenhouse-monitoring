@@ -14,7 +14,9 @@
             <td>{{ sensor.min_value }} – {{ sensor.max_value }}</td>
             <td>{% if sensor.enabled %}увімкнено{% else %}вимкнено{% endif %}</td>
             <td>
-                <a href="{% url 'edit_sensor' sensor.pk %}">Змінити</a>
+                <form class="inline" action="{% url 'edit_sensor' sensor.pk %}" method="get">
+                    <input type="submit" value="Змінити">
+                </form>
                 <form class="inline" action="{% url 'toggle_sensor' sensor.pk %}" method="post">
                     {% csrf_token %}
                     <input type="submit" value="{% if sensor.enabled %}Вимкнути{% else %}Увімкнути{% endif %}">
