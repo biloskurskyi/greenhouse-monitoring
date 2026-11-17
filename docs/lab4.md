@@ -33,7 +33,7 @@
 | `test_gpio_pin_out_of_range_fails` | форма відхиляє GPIO-пін 40 |
 | `test_sensor_created` | правильна форма створює увімкнений датчик |
 | `test_toggle_disables_sensor` | POST на перемикач вимикає датчик |
-| `test_state_reports_overheating` | на зростаючих показаннях вище 28 °C стан «вище норми», тренд «росте» |
+| `test_state_reports_overheating` | на зростаючих показах вище 28 °C стан «вище норми», тренд «росте» |
 
 ## Запуск
 

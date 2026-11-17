@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Показання{% endblock %}
+{% block title %}Покази{% endblock %}
 {% block content %}
-<h2>Останні показання (MySQL)</h2>
+<h2>Останні покази (MySQL)</h2>
 <p>Усього рядків у таблиці: {{ total }}, у черзі на відправлення: {{ pending }}</p>
 <table>
     <tr><th>Час</th><th>Датчик</th><th>Тип</th><th>Значення</th><th>Надіслано</th></tr>
@@ -14,7 +14,7 @@
             <td>{% if reading.published %}так{% else %}у черзі{% endif %}</td>
         </tr>
     {% empty %}
-        <tr><td colspan="5">Показань ще немає.</td></tr>
+        <tr><td colspan="5">Показів ще немає.</td></tr>
     {% endfor %}
 </table>
 {% endblock %}
