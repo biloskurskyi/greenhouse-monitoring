@@ -7,7 +7,10 @@
     <style>
         body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 0 16px; color: #222; }
         nav { padding: 12px 0; border-bottom: 1px solid #ccc; margin-bottom: 16px; }
-        nav a { margin-right: 16px; }
+        nav a { margin-left: 16px; text-decoration: none; color: #222; }
+        nav a:hover { text-decoration: underline; }
+        form p { display: grid; grid-template-columns: 220px 320px; gap: 8px; align-items: center; margin: 8px 0; }
+        form p input[type=checkbox] { justify-self: start; }
         table { border-collapse: collapse; width: 100%; margin-bottom: 24px; }
         th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
         th { background: #f0f0f0; }
