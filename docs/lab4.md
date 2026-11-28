@@ -35,10 +35,40 @@
 | `test_toggle_disables_sensor` | POST на перемикач вимикає датчик |
 | `test_state_reports_overheating` | на зростаючих показах вище 28 °C стан «вище норми», тренд «росте» |
 
-## Запуск
+## Порядок запуску і перевірки
 
-    docker compose exec server python manage.py test monitoring
-    docker compose exec rpi python manage.py test edge_admin
+Команди з відео. Виконувати з кореня репозиторію (`greenhouse-monitoring/`) у такій послідовності.
+
+1. Показати список тестів обох застосунків.
+   ```
+   grep -n 'class \|def test_' rpi/edge_admin/tests.py server/monitoring/tests.py
+   ```
+2. Показати тести вузла: форма відхиляє GPIO-пін 40, перемикач вимикає датчик, на зростаючих показах понад 28 °C стан «вище норми» і тренд «росте».
+   ```
+   sed -n '/def test_gpio_pin_out_of_range_fails/,/def test_state_reports_overheating/p' rpi/edge_admin/tests.py
+   sed -n '/def test_state_reports_overheating/,$p' rpi/edge_admin/tests.py
+   ```
+3. Показати тести прогнозу поливу на сервері: відповідь на рівномірному висиханні відома наперед.
+   ```
+   sed -n '/def test_watering_forecast_follows_drying_line/,$p' server/monitoring/tests.py
+   ```
+4. Запустити систему і дочекатися готовності.
+   ```
+   docker compose up -d --build --wait
+   ```
+5. Запустити 5 тестів сервера (тестова база SQLite). Очікуваний результат: `Ran 5 tests ... OK`.
+   ```
+   docker compose exec server python manage.py test monitoring -v 2
+   ```
+6. Запустити 5 тестів вузла (тестова база `test_greenhouse_rpi` у MySQL). Очікуваний результат: `Ran 5 tests ... OK`.
+   ```
+   docker compose exec rpi python manage.py test edge_admin -v 2
+   ```
+7. Показати виправлення, яке знайшли тести: прогноз поливу більше не повертає час у минулому (ознака `overdue`), а сторінка в такому разі пише «полити зараз».
+   ```
+   sed -n '/^def forecast_watering/,/^def analyze_sensor/p' server/monitoring/analytics.py
+   grep -n -B1 -A3 'overdue' server/templates/analytics.html
+   ```
 
 ## Результати
 

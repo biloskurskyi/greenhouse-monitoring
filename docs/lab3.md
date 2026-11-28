@@ -32,12 +32,35 @@
 
 До датчика на вузлі додано межі норми, сторінка «Поточний стан» оновлюється кожні 5 секунд.
 
-## Запуск
+## Порядок запуску і перевірки
 
-    docker compose up --build
-    docker compose exec server python manage.py seed_summaries
+Команди з відео. Виконувати з кореня репозиторію (`greenhouse-monitoring/`) у такій послідовності.
 
-Аналітика сервера: http://localhost:9000/analytics/, поточний стан вузла: http://localhost:9001/state/.
+1. Показати, які бібліотеки і функції використовує аналітика сервера: pandas, numpy, `LinearRegression`, `IsolationForest`.
+   ```
+   grep -n '^from\|^import\|^def ' server/monitoring/analytics.py
+   ```
+2. Показати прогноз поливу: лінійна регресія «вологість від часу» після останнього поливу.
+   ```
+   sed -n '/^def forecast_watering/,/^def analyze_sensor/p' server/monitoring/analytics.py
+   ```
+3. Показати пошук відмови датчика: `IsolationForest` разом із фільтром у 5 робастних сигм.
+   ```
+   sed -n '/^def find_anomalies/,/^def last_drying_segment/p' server/monitoring/analytics.py
+   ```
+4. Показати аналітику вузла: ковзне середнє і тренд за 10 хвилин.
+   ```
+   sed -n '/^def describe_state/,/^def describe_node/p' rpi/edge_admin/realtime.py
+   ```
+5. Запустити систему і дочекатися готовності.
+   ```
+   docker compose up -d --build --wait
+   ```
+6. Заповнити історію за 14 днів. Генератор закладає 5 годин відмови датчика температури (−40 °C).
+   ```
+   docker compose exec server python manage.py seed_summaries
+   ```
+7. Відкрити в браузері аналітику сервера http://localhost:9000/analytics/ (статистика, 5 аномальних годин, прогноз поливу) і поточний стан вузла http://localhost:9001/state/ (оновлюється сам; вимкнений датчик зникає).
 
 ## Результати
 

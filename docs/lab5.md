@@ -35,10 +35,52 @@
 - сторінка «Статус датчиків» (`SensorStatus`) показує останнє значення кожного датчика і статус: «онлайн», якщо останнє повідомлення не старше 30 секунд, інакше «немає даних»;
 - аналітика з лабораторної 3 працює на тих самих зведеннях, тож тепер рахується і за живими даними.
 
-## Запуск
+## Порядок запуску і перевірки
 
-    docker compose up --build
-    docker compose exec mosquitto mosquitto_sub -t 'greenhouse/#' -v
+Команди з відео. Виконувати з кореня репозиторію (`greenhouse-monitoring/`) у такій послідовності.
+
+1. Показати брокер Eclipse Mosquitto 2: окремий сервіс у compose і його налаштування.
+   ```
+   grep -n -A4 'mosquitto:' docker-compose.yml; cat mosquitto/mosquitto.conf
+   ```
+2. Показати publisher вузла: QoS 1, рядок позначається відправленим лише після підтвердження брокера.
+   ```
+   cat rpi/edge_admin/management/commands/publish_readings.py
+   ```
+3. Показати subscriber сервера: підписка на `greenhouse/#` і запис у MongoDB.
+   ```
+   cat server/monitoring/management/commands/subscribe_readings.py
+   ```
+4. Запустити сервер, вузол, Mosquitto, MongoDB і MySQL і дочекатися готовності.
+   ```
+   docker compose up -d --build --wait
+   ```
+5. Перевірити процеси: на вузлі `nginx`, `uwsgi`, `simulator`, `publisher`; на сервері `nginx`, `uwsgi`, `subscriber`. Усі мають бути `RUNNING`.
+   ```
+   docker compose exec rpi supervisorctl status
+   docker compose exec server supervisorctl status
+   ```
+6. Подивитися живі повідомлення в брокері (топік `greenhouse/<зона>/<датчик>`). Зупинити — `Ctrl+C`.
+   ```
+   docker compose exec mosquitto mosquitto_sub -t 'greenhouse/#' -v
+   ```
+7. Зупинити брокер приблизно на 25 секунд: на http://localhost:9001/readings/ росте «у черзі на відправлення». Потім запустити його знову: черга спадає до 0.
+   ```
+   docker compose stop mosquitto
+   docker compose start mosquitto
+   ```
+8. Зупинити вузол: через 30 секунд на http://localhost:9000/status/ датчики мають статус «немає даних».
+   ```
+   docker compose stop rpi
+   ```
+9. Подивитися годинне зведення, зібране з MQTT-повідомлень.
+   ```
+   docker compose exec mongo mongosh greenhouse --quiet --eval "db.summaries.findOne({sensor_code: 'a-hum-1'}, {_id: 0})"
+   ```
+10. Запустити вузол знову: дані знову йдуть, статус «онлайн».
+    ```
+    docker compose start rpi
+    ```
 
 ## Результати
 

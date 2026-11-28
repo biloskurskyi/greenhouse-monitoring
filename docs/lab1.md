@@ -33,11 +33,40 @@ Raspberry Pi моделюється окремим контейнером з Deb
 - `supervisor.conf` — Supervisor запускає uWSGI і Nginx та перезапускає їх після збою;
 - `nginx.conf` — Nginx приймає HTTP (порт 9000 на сервері, 9001 на RPi) і передає запити в сокет через `uwsgi_pass`.
 
-## Запуск
+## Порядок запуску і перевірки
 
-    docker compose up --build
+Команди з відео. Виконувати з кореня репозиторію (`greenhouse-monitoring/`) у такій послідовності. Потрібен Docker.
 
-Сервер: http://localhost:9000, вузол RPi: http://localhost:9001.
+1. Показати структуру проєкту: два Django-проєкти `server/` і `rpi/`.
+   ```
+   find . -type f -not -path '*/migrations/*' -not -name '__init__.py' | sort
+   ```
+2. Показати налаштування розгортання вузла: uWSGI (сокет `127.0.0.1:8080`), Supervisor (запускає uWSGI і Nginx), Nginx (порт 9001 → сокет).
+   ```
+   cat rpi/deploy/uwsgi.ini
+   cat rpi/deploy/supervisor.conf
+   cat rpi/deploy/nginx.conf
+   ```
+3. Зібрати і запустити обидва вузли у фоні.
+   ```
+   docker compose up -d --build
+   ```
+4. Перевірити, що контейнери працюють, і подивитися їхні порти (9000, 9001).
+   ```
+   docker compose ps --format "table {{.Name}}\t{{.Status}}\t{{.Ports}}"
+   ```
+5. Подивитися процеси під Supervisor: `nginx` і `uwsgi` мають бути `RUNNING`.
+   ```
+   docker compose exec server supervisorctl status
+   docker compose exec rpi supervisorctl status
+   ```
+6. Перевірити перезапуск: запам'ятати pid uWSGI, «вбити» процес і переконатися, що Supervisor сам підняв його з новим pid.
+   ```
+   docker compose exec rpi supervisorctl status uwsgi
+   docker compose exec rpi sh -c 'kill -9 $(supervisorctl pid uwsgi)'
+   docker compose exec rpi supervisorctl status uwsgi
+   ```
+7. Відкрити в браузері сервер http://localhost:9000 (зони, форми з перевіркою меж норми) і вузол http://localhost:9001 (датчики, перевірка GPIO-піна, вимкнення й увімкнення).
 
 ## Результати
 

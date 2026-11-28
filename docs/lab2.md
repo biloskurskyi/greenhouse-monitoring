@@ -29,12 +29,46 @@
 - команда `simulate_sensors` імітує датчики: раз на секунду перевіряє увімкнені датчики і для тих, у кого минув інтервал опитування, записує новий вимір; Supervisor тримає її запущеною поруч з uWSGI;
 - сторінка «Покази» (`ReadingList`) виводить 50 останніх рядків.
 
-## Запуск
+## Порядок запуску і перевірки
 
-    docker compose up --build
-    docker compose exec server python manage.py seed_summaries
+Команди з відео. Виконувати з кореня репозиторію (`greenhouse-monitoring/`) у такій послідовності. Якщо бази порожні, спершу додати через браузер зону `zone-a` і датчики `a-temp-1`, `a-hum-1`, `a-soil-1` на сервері (http://localhost:9000), а датчики з тими самими кодами — на вузлі (http://localhost:9001).
 
-Датчики вузла додаються на http://localhost:9001, після цього симулятор починає писати покази.
+1. Показати нові сервіси в `docker-compose.yml`: MongoDB для сервера і MySQL для вузла.
+   ```
+   grep -n -A3 'mongo:\|rpi-mysql:' docker-compose.yml
+   ```
+2. Показати функції роботи з колекцією `summaries` (pymongo).
+   ```
+   grep -n '^def ' server/monitoring/mongo.py
+   ```
+3. Показати модель `Reading`: один вимір датчика на вузлі.
+   ```
+   sed -n '/class Reading/,/ordering/p' rpi/edge_admin/models.py
+   ```
+4. Показати, що Supervisor тепер запускає ще й симулятор датчиків.
+   ```
+   cat rpi/deploy/supervisor.conf
+   ```
+5. Запустити сервер, вузол, MongoDB і MySQL і дочекатися готовності.
+   ```
+   docker compose up -d --build --wait
+   docker compose ps --format "table {{.Name}}\t{{.Status}}"
+   ```
+6. Заповнити MongoDB годинними зведеннями за 14 днів.
+   ```
+   docker compose exec server python manage.py seed_summaries
+   ```
+7. Перевірити MongoDB: кількість документів, один документ, унікальний індекс `sensor_code + period_start`.
+   ```
+   docker compose exec mongo mongosh greenhouse --quiet --eval "db.summaries.countDocuments({})"
+   docker compose exec mongo mongosh greenhouse --quiet --eval "db.summaries.findOne({}, {_id: 0})"
+   docker compose exec mongo mongosh greenhouse --quiet --eval "db.summaries.getIndexes().map(i => i.key)"
+   ```
+8. Подивитися ті самі покази вузла прямо в таблиці MySQL: останні 6 рядків і їхню кількість. Якщо повторити команду, число росте.
+   ```
+   docker compose exec rpi-mysql mysql -urpi -prpi-dev-password greenhouse_rpi -e "select * from edge_admin_reading order by id desc limit 6; select count(*) from edge_admin_reading;"
+   ```
+9. Відкрити в браузері зведення http://localhost:9000/summaries/ (вибірка за період, видалення старих) і покази вузла http://localhost:9001/readings/.
 
 ## Результати
 
